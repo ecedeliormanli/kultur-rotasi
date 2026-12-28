@@ -3,25 +3,34 @@
 > Cultural route planner for Türkiye. Discover museums and archaeological sites on a map, run spatial queries on them, and plan your own cultural route.
 
 [![CI](https://github.com/ecedeliormanli/kultur-rotasi/actions/workflows/ci.yml/badge.svg)](https://github.com/ecedeliormanli/kultur-rotasi/actions/workflows/ci.yml)
-![.NET](https://img.shields.io/badge/.NET-10-512BD4)
-![Angular](https://img.shields.io/badge/Angular-22-DD0031)
-![SQL Server](https://img.shields.io/badge/SQL%20Server-2025-CC2927)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Status:** early development. This is a personal portfolio project built to learn ASP.NET Core and GIS (spatial data, OGC services).
+> **Status:** early development. The API is read-only: it serves and analyses data but does not store user input yet. This is a personal portfolio project built to learn ASP.NET Core and GIS (spatial data, OGC services).
 > It is not affiliated with the Republic of Türkiye Ministry of Culture and Tourism or any public institution.
 
-## Planned features
+**Live demo:** [ecedeliormanli.github.io/kultur-rotasi](https://ecedeliormanli.github.io/kultur-rotasi/). It is a static, browser-only build of the frontend: the same seed data is answered in the browser, with no live API, database or GeoServer behind it. To see the full stack, run it locally (below).
 
-- Interactive map (Leaflet) of museums, archaeological sites and monuments
-- Spatial analysis: nearest places, buffer search (within X km), point-in-polygon (places in a province)
-- Thematic map of place density per province and a heatmap
-- GeoJSON and KML import and export
-- WMS and WFS layers served by GeoServer
-- Bilingual Turkish and English UI and content
-- JWT authentication with `User` and `Admin` roles, OWASP Top 10 hardening
-- "Suggest a place" workflow with admin approval and live notifications (SignalR)
+![Map of Türkiye with places coloured by type and provinces shaded by the number of places](docs/images/map.png)
+
+## Features
+
+- Interactive map (Leaflet) of museums, archaeological sites, monuments and palaces
+- Filters (type, UNESCO World Heritage) and name search
+- Nearest places around a clicked point, within a chosen radius
+- Buffer search: places inside a GeoJSON geometry or within X km of it
+- Point-in-polygon: places inside a province border
+- Thematic (choropleth) map of places per province and a heatmap
+- GeoJSON and KML export; preview of an uploaded GeoJSON or KML file on the map (nothing is saved)
+- WMS and WFS layers served by GeoServer, when run locally with Docker (`gis` profile)
+- Turkish and English UI and content
+
+## Not implemented yet
+
+- Sign-in with `User` and `Admin` roles (JWT), OWASP hardening
+- "Suggest a place" workflow with admin approval
+- Live notifications (SignalR)
 - Favourites and personal routes
+- Deployment of the full stack (API and database); only the static demo above is online
 
 ## Tech stack
 
@@ -48,7 +57,7 @@ Infrastructure ┘
 | --- | --- |
 | `KulturRotasi.Domain` | Entities and domain rules. No dependencies on other layers. |
 | `KulturRotasi.Application` | Use cases (commands and queries), DTOs, validation, interfaces. |
-| `KulturRotasi.Infrastructure` | EF Core, migrations, identity, external services. |
+| `KulturRotasi.Infrastructure` | EF Core, migrations, seed data. |
 | `KulturRotasi.Api` | Controllers, middleware, dependency injection setup, OpenAPI. |
 
 ## API
@@ -154,6 +163,10 @@ kultur-rotasi/
 - [ ] M6 Authentication, roles, OWASP hardening, suggestion workflow, BPMN
 - [ ] M7 Favourites, routes, SignalR notifications, Redis cache
 - [ ] M8 Structured logging, health checks, Azure deployment
+
+## How it was built
+
+The idea, technology choices and priorities are mine; the code was written with Claude Code. I set it up, ran it and its tests, and used it to learn ASP.NET Core and GIS.
 
 ## Data sources
 
