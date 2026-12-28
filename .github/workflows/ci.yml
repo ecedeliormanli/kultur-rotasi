@@ -1,9 +1,12 @@
 name: CI
 
+# Docs-only changes (README, docs/, GeoServer styles) do not run the build and tests.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'geoserver/**', 'LICENSE']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'geoserver/**', 'LICENSE']
 
 concurrency:
   group: ci-${{ github.ref }}

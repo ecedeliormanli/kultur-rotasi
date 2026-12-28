@@ -5,6 +5,11 @@ name: Demo (GitHub Pages)
 on:
   push:
     branches: [main]
+    # Only when the demo itself can change: the frontend or the seed data it is built from
+    paths:
+      - 'frontend/**'
+      - 'backend/src/KulturRotasi.Infrastructure/Persistence/Seed/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
