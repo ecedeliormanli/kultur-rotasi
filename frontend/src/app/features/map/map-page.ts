@@ -18,6 +18,7 @@ import {
   toQueryParams,
 } from '../../core/places.models';
 import { MapLayers, PlaceMap } from './place-map';
+import { environment } from '../../../environments/environment';
 
 /**
  * The main page: filters and details on the left, the map on the right.
@@ -40,11 +41,13 @@ export class MapPage {
   protected readonly densityClasses = densityClasses;
   protected readonly densityLabel = densityLabel;
 
+  /** GitHub Pages demo: no backend, so no file downloads and no GeoServer layer. */
+  protected readonly demo = environment.demo;
   protected readonly layerNames: (keyof MapLayers)[] = [
     'markers',
     'heatmap',
     'provinces',
-    'geoserver',
+    ...(environment.demo ? [] : ['geoserver' as const]),
   ];
   protected readonly layers = signal<MapLayers>({
     markers: true,

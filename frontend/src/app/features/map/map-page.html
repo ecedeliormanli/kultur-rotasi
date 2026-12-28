@@ -91,14 +91,16 @@
 
     <section class="panel">
       <h3>{{ 'files.title' | transloco }}</h3>
-      <p class="downloads">
-        {{ 'files.download' | transloco }}:
-        <a [href]="'/api/places/geojson?' + downloadParams()" download="kultur-rotasi.geojson"
-          >GeoJSON</a
-        >
-        ·
-        <a [href]="'/api/places/kml?' + downloadParams()" download="kultur-rotasi.kml">KML</a>
-      </p>
+      @if (!demo) {
+        <p class="downloads">
+          {{ 'files.download' | transloco }}:
+          <a [href]="'/api/places/geojson?' + downloadParams()" download="kultur-rotasi.geojson"
+            >GeoJSON</a
+          >
+          ·
+          <a [href]="'/api/places/kml?' + downloadParams()" download="kultur-rotasi.kml">KML</a>
+        </p>
+      }
       <label>
         {{ 'files.upload' | transloco }}
         <input type="file" accept=".geojson,.json,.kml" (change)="upload($any($event.target))" />

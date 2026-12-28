@@ -2,7 +2,8 @@
   "app": {
     "title": "Kültür Rotası",
     "tagline": "Map of museums and archaeological sites in Türkiye",
-    "language": "Language"
+    "language": "Language",
+    "demo": "Live demo: the data runs in your browser. In the full app these requests are served by the ASP.NET Core API and SQL Server (spatial queries); the GeoServer layer is only in the local setup. Source code and setup:"
   },
   "placeType": {
     "Museum": "Museum",

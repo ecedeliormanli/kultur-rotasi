@@ -2,7 +2,8 @@
   "app": {
     "title": "Kültür Rotası",
     "tagline": "Türkiye'nin müze ve ören yerleri haritası",
-    "language": "Dil"
+    "language": "Dil",
+    "demo": "Canlı demo: veriler tarayıcıda çalışır. Gerçek uygulamada bu istekleri ASP.NET Core API ve SQL Server (mekânsal sorgular) karşılar; GeoServer katmanı yalnızca yerel kurulumda var. Kaynak kod ve kurulum:"
   },
   "placeType": {
     "Museum": "Müze",

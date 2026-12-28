@@ -1,6 +1,6 @@
 :host {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   height: 100dvh;
 }
 
@@ -31,5 +31,16 @@
 }
 
 main {
+  grid-row: 3;
   min-height: 0;
+}
+
+.demo-banner {
+  grid-row: 2;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 0.85rem;
+  border-bottom: 1px solid #fde68a;
 }
