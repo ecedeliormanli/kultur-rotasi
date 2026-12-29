@@ -1,5 +1,7 @@
 using KulturRotasi.Domain.Places;
 using KulturRotasi.Domain.Provinces;
+using KulturRotasi.Domain.Suggestions;
+using KulturRotasi.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
 namespace KulturRotasi.Application.Abstractions;
@@ -12,6 +14,8 @@ public interface IAppDbContext
 {
     DbSet<Place> Places { get; }
     DbSet<Province> Provinces { get; }
+    DbSet<User> Users { get; }
+    DbSet<PlaceSuggestion> PlaceSuggestions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

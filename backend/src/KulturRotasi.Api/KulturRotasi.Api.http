@@ -55,3 +55,49 @@ GET {{api}}/api/provinces/geojson?toleranceDegrees=0.01
 
 ### Validation error: radius too large → 400 problem details
 GET {{api}}/api/places/nearby?latitude=39.92&longitude=32.85&radiusKm=1000
+
+### --- Accounts (JWT) ---
+
+### Register a user. Copy "accessToken" from the response into @token below.
+POST {{api}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "ece@example.com", "password": "Passw0rd!", "displayName": "Ece" }
+
+### Sign in as the development admin (appsettings.Development.json → Auth:SeedAdmin)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@kultur-rotasi.local", "password": "Admin_12345" }
+
+@token = paste-the-access-token-here
+
+### Who am I?
+GET {{api}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Suggest a place (the province is found from the coordinates)
+POST {{api}}/api/suggestions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Kayseri Arkeoloji Müzesi", "description": "", "type": "Museum", "latitude": 38.7180, "longitude": 35.4950, "language": "tr" }
+
+### My suggestions
+GET {{api}}/api/suggestions/mine
+Authorization: Bearer {{token}}
+
+### Admin: pending suggestions
+GET {{api}}/api/admin/suggestions?status=Pending
+Authorization: Bearer {{token}}
+
+### Admin: approve (creates the place)
+POST {{api}}/api/admin/suggestions/1/approve
+Authorization: Bearer {{token}}
+
+### Admin: reject with a reason
+POST {{api}}/api/admin/suggestions/1/reject
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "reason": "Already on the map." }

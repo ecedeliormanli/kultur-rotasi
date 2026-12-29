@@ -1,5 +1,6 @@
 using System.Reflection;
 using KulturRotasi.Application.Abstractions;
+using KulturRotasi.Infrastructure.Auth;
 using KulturRotasi.Infrastructure.Persistence;
 using KulturRotasi.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,10 @@ public static class DependencyInjection
 
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<DataSeeder>();
+        services.AddScoped<AdminSeeder>();
+
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

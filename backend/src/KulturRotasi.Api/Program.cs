@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using KulturRotasi.Api.Auth;
 using KulturRotasi.Api.Infrastructure;
 using KulturRotasi.Application;
 using KulturRotasi.Domain.Common;
@@ -12,7 +13,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services
     .AddApplication()
-    .AddInfrastructure(builder.Configuration);
+    .AddInfrastructure(builder.Configuration)
+    .AddJwtAuth(builder.Configuration);
 
 builder.Services.AddControllers()
     .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
@@ -35,6 +37,7 @@ builder.Services.AddOpenApi(options =>
 {
     options.AddSchemaTransformer(GeoJsonSchemaTransformer.TransformAsync);
     options.AddSchemaTransformer(EnumSchemaTransformer.TransformAsync);
+    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database");
@@ -57,7 +60,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseRequestLocalization();
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHealthChecks("/health");

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using FluentValidation;
+using KulturRotasi.Application.Common;
 using KulturRotasi.Domain.Common;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -29,6 +30,18 @@ public sealed class ProblemExceptionHandler(IProblemDetailsService problemDetail
                 Title = "The request is not valid.",
                 Detail = domain.Message,
                 Status = StatusCodes.Status400BadRequest,
+            },
+            NotFoundException notFound => new ProblemDetails
+            {
+                Title = "Not found.",
+                Detail = notFound.Message,
+                Status = StatusCodes.Status404NotFound,
+            },
+            ConflictException conflict => new ProblemDetails
+            {
+                Title = "Conflict.",
+                Detail = conflict.Message,
+                Status = StatusCodes.Status409Conflict,
             },
             _ => null,
         };
