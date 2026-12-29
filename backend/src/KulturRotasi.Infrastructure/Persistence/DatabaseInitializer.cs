@@ -1,3 +1,4 @@
+using KulturRotasi.Infrastructure.Auth;
 using KulturRotasi.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,5 +20,8 @@ public static class DatabaseInitializer
 
         var seeder = scope.ServiceProvider.GetRequiredService<DataSeeder>();
         await seeder.SeedAsync(cancellationToken);
+
+        var adminSeeder = scope.ServiceProvider.GetRequiredService<AdminSeeder>();
+        await adminSeeder.SeedAsync(cancellationToken);
     }
 }
