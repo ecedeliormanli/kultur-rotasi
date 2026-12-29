@@ -67,7 +67,7 @@ public class SuggestionTests
         var user = User.Create("  Ece@Example.COM ", "Ece", "hash", UserRole.User, Now);
 
         Assert.Equal("ece@example.com", user.Email);
-        Assert.False(user.IsAdmin);
+        Assert.Equal(UserRole.User, user.Role);
         Assert.Throws<DomainException>(() => User.Create("not-an-email", "Ece", "hash", UserRole.User, Now));
     }
 }

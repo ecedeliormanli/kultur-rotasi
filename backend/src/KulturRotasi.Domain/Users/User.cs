@@ -52,8 +52,6 @@ public sealed class User
         };
     }
 
-    public bool IsAdmin => Role == UserRole.Admin;
-
     /// <summary>Stores a new hash, e.g. when the hashing algorithm's settings were upgraded.</summary>
     public void ChangePasswordHash(string passwordHash)
     {

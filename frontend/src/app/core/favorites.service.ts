@@ -2,7 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from './auth.service';
 import { LanguageService } from './language.service';
-import { PlaceSummary } from './account.models';
+import { PlaceSummary } from './places.models';
 
 /** The signed-in user's favourite places, shared by the map (star button) and the favourites page. */
 @Injectable({ providedIn: 'root' })

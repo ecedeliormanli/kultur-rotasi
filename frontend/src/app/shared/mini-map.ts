@@ -9,7 +9,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import L, { baseLayer, textContent } from '../features/map/leaflet';
+import L, { baseLayer, textContent } from './leaflet';
 import { GeoPoint } from '../core/places.models';
 
 export interface MapStop extends GeoPoint {

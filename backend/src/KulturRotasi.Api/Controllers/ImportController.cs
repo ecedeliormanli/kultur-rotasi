@@ -10,7 +10,6 @@ using NetTopologySuite.Geometries;
 namespace KulturRotasi.Api.Controllers;
 
 /// <summary>Reads GeoJSON or KML files so they can be shown on the map. Nothing is saved.</summary>
-/// <remarks>Saving imported places to the database comes with the admin role (M6).</remarks>
 [ApiController]
 [Route("api/import")]
 public sealed class ImportController(IOptions<JsonOptions> jsonOptions) : ControllerBase
