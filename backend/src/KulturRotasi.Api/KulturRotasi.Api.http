@@ -101,3 +101,28 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "reason": "Already on the map." }
+
+### --- Favourites and routes (need @token) ---
+
+### Save a favourite
+PUT {{api}}/api/me/favorites/ephesus
+Authorization: Bearer {{token}}
+
+### My favourites
+GET {{api}}/api/me/favorites
+Authorization: Bearer {{token}}
+
+### Create a route (stops in visiting order)
+POST {{api}}/api/routes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Ege turu", "placeSlugs": ["ephesus", "hagia-sophia", "pergamon", "troy"] }
+
+### Reorder the stops to shorten the route
+POST {{api}}/api/routes/1/optimize
+Authorization: Bearer {{token}}
+
+### Route as GeoJSON (LineString + stop points)
+GET {{api}}/api/routes/1/geojson
+Authorization: Bearer {{token}}
