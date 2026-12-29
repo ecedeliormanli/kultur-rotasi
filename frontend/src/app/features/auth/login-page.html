@@ -1,0 +1,60 @@
+<section class="hero">
+  <h2>{{ 'auth.heroTitle' | transloco }}</h2>
+  <ul>
+    <li>★ {{ 'auth.heroFavorites' | transloco }}</li>
+    <li>⟿ {{ 'auth.heroRoutes' | transloco }}</li>
+    <li>✚ {{ 'auth.heroSuggest' | transloco }}</li>
+  </ul>
+</section>
+
+<section class="form-side">
+  <form class="card" (submit)="$event.preventDefault(); submit(form)" #form>
+    <h1>{{ (mode() === 'login' ? 'auth.loginTitle' : 'auth.registerTitle') | transloco }}</h1>
+
+    @if (expired) {
+      <p class="meta">{{ 'auth.expired' | transloco }}</p>
+    }
+
+    @if (mode() === 'register') {
+      <label>
+        {{ 'auth.displayName' | transloco }}
+        <input name="displayName" required maxlength="100" autocomplete="name" />
+      </label>
+    }
+    <label>
+      {{ 'auth.email' | transloco }}
+      <input name="email" type="email" required autocomplete="email" />
+    </label>
+    <label>
+      {{ 'auth.password' | transloco }}
+      <input
+        name="password"
+        type="password"
+        required
+        [attr.minlength]="mode() === 'register' ? 8 : null"
+        [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+      />
+    </label>
+    @if (mode() === 'register') {
+      <p class="meta">{{ 'auth.passwordRule' | transloco }}</p>
+    }
+
+    @if (error(); as error) {
+      <p class="error" role="alert">{{ error | transloco }}</p>
+    }
+
+    <button type="submit" class="primary" [disabled]="busy()">
+      {{ (mode() === 'login' ? 'auth.login' : 'auth.register') | transloco }}
+    </button>
+    <button type="button" class="link" (click)="switchMode()">
+      {{ (mode() === 'login' ? 'auth.toRegister' : 'auth.toLogin') | transloco }}
+    </button>
+
+    @if (demoAdmin; as admin) {
+      <p class="demo meta">
+        {{ 'auth.demoAdmin' | transloco }} <code>{{ admin.email }}</code> /
+        <code>{{ admin.password }}</code>
+      </p>
+    }
+  </form>
+</section>

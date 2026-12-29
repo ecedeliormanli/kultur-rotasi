@@ -1,0 +1,46 @@
+<div class="page">
+  <header>
+    <h1>{{ 'favorites.title' | transloco }}</h1>
+    <p>{{ 'favorites.subtitle' | transloco }}</p>
+  </header>
+
+  @if (favorites.items().length) {
+    <button type="button" class="primary plan" routerLink="/routes" (click)="planAll()">
+      {{ 'favorites.planAll' | transloco }}
+    </button>
+    <ul class="grid">
+      @for (place of favorites.items(); track place.slug) {
+        <li class="card" [style.border-top-color]="placeTypeColors[place.type]">
+          <span class="meta">
+            <span class="dot" [style.background]="placeTypeColors[place.type]"></span>
+            {{ 'placeType.' + place.type | transloco }}
+          </span>
+          <h2>{{ place.name }}</h2>
+          <p class="meta">
+            {{ place.provinceName }}
+            @if (place.isUnescoWorldHeritage) {
+              · <span class="badge">UNESCO</span>
+            }
+          </p>
+          <div class="actions">
+            <button
+              type="button"
+              [disabled]="draft.has(place.slug) || draft.isFull()"
+              (click)="addToRoute(place)"
+            >
+              {{ (draft.has(place.slug) ? 'detail.onRoute' : 'detail.addToRoute') | transloco }}
+            </button>
+            <button type="button" class="danger" (click)="favorites.toggle(place.slug)">
+              {{ 'favorites.remove' | transloco }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (!favorites.loading()) {
+    <div class="empty card">
+      <p>{{ 'favorites.empty' | transloco }}</p>
+      <a routerLink="/" class="btn primary">{{ 'nav.map' | transloco }}</a>
+    </div>
+  }
+</div>

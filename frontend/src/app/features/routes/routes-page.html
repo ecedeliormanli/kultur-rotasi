@@ -1,0 +1,113 @@
+<div class="layout">
+  <aside>
+    <section class="panel">
+      <h3>{{ (draft.routeId() ? 'routes.editTitle' : 'routes.newTitle') | transloco }}</h3>
+      <label>
+        {{ 'routes.name' | transloco }}
+        <input
+          maxlength="100"
+          [placeholder]="'routes.namePlaceholder' | transloco"
+          [value]="draft.name()"
+          (input)="draft.rename($any($event.target).value)"
+        />
+      </label>
+
+      @if (draft.count()) {
+        <ol class="stops">
+          @for (stop of draft.stops(); track stop.slug; let i = $index, last = $last) {
+            <li>
+              <span class="number">{{ i + 1 }}</span>
+              <span class="name">
+                {{ stop.name }}
+                @if (legs(); as route) {
+                  @if (i > 0) {
+                    <small class="meta">+{{ route.stops[i].distanceFromPreviousKm }} km</small>
+                  }
+                }
+              </span>
+              <button
+                type="button"
+                class="icon"
+                [disabled]="i === 0"
+                (click)="draft.move(i, -1)"
+                [attr.aria-label]="'routes.up' | transloco"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="icon"
+                [disabled]="last"
+                (click)="draft.move(i, 1)"
+                [attr.aria-label]="'routes.down' | transloco"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                class="icon danger"
+                (click)="draft.remove(stop.slug)"
+                [attr.aria-label]="'routes.removeStop' | transloco"
+              >
+                ✕
+              </button>
+            </li>
+          }
+        </ol>
+        @if (legs(); as route) {
+          <p class="total">
+            {{ 'routes.total' | transloco: { km: route.totalDistanceKm } }}
+          </p>
+        }
+      } @else {
+        <p class="meta">
+          {{ 'routes.emptyDraft' | transloco }}
+          <a routerLink="/">{{ 'nav.map' | transloco }}</a>
+        </p>
+      }
+      <p class="meta">{{ 'routes.limits' | transloco: limits }}</p>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ 'routes.error' | transloco }}</p>
+      }
+
+      <div class="buttons">
+        <button type="button" class="primary" [disabled]="!canSave()" (click)="save()">
+          {{ 'routes.save' | transloco }}
+        </button>
+        @if (legs(); as route) {
+          <button type="button" [disabled]="busy()" (click)="optimize()">
+            {{ 'routes.optimize' | transloco }}
+          </button>
+        }
+        <button type="button" (click)="startNew()">{{ 'routes.new' | transloco }}</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>{{ 'routes.saved' | transloco }}</h3>
+      @for (route of saved.value() ?? []; track route.id) {
+        <div class="saved" [class.current]="draft.routeId() === route.id">
+          <button type="button" class="link" (click)="open(route.id)">{{ route.name }}</button>
+          <span class="meta">
+            {{
+              'routes.summary' | transloco: { stops: route.stopCount, km: route.totalDistanceKm }
+            }}
+          </span>
+          <button
+            type="button"
+            class="icon danger"
+            (click)="remove(route.id)"
+            [attr.aria-label]="'routes.delete' | transloco"
+          >
+            ✕
+          </button>
+        </div>
+      } @empty {
+        <p class="meta">{{ 'routes.noneSaved' | transloco }}</p>
+      }
+    </section>
+  </aside>
+
+  <app-mini-map [stops]="draft.stops()" />
+</div>

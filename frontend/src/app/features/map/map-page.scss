@@ -1,6 +1,6 @@
 :host {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: 360px 1fr;
   height: 100%;
 }
 
@@ -8,17 +8,26 @@
   overflow-y: auto;
   border-right: 1px solid var(--border);
   background: var(--surface);
+  box-shadow: 2px 0 12px rgb(15 23 42 / 6%);
+  z-index: 1;
 }
 
 .map {
   min-height: 0;
 }
 
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .results li {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.25rem 0;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed var(--border);
 }
 
 @media (max-width: 760px) {

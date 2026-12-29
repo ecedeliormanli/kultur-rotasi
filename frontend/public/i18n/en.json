@@ -3,7 +3,7 @@
     "title": "Kültür Rotası",
     "tagline": "Map of museums and archaeological sites in Türkiye",
     "language": "Language",
-    "demo": "Live demo: the data runs in your browser. In the full app these requests are served by the ASP.NET Core API and SQL Server (spatial queries); the GeoServer layer is only in the local setup. Source code and setup:"
+    "demo": "Live demo: the data runs in your browser, and accounts, favourites and routes are kept only in this browser. In the full app these requests are served by the ASP.NET Core API, SQL Server and SignalR. Source code and setup:"
   },
   "placeType": {
     "Museum": "Museum",
@@ -23,7 +23,12 @@
     "close": "Close",
     "province": "Province",
     "unesco": "UNESCO World Heritage",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "save": "Save",
+    "saved": "Saved",
+    "addToRoute": "+ Add to route",
+    "onRoute": "On your route",
+    "signInHint": "to save places and plan routes."
   },
   "nearby": {
     "start": "Near me",
@@ -52,5 +57,98 @@
     "uploaded": "{{name}}: {{count}} features on the map",
     "remove": "Remove",
     "error": "Could not read the file: {{detail}}"
+  },
+  "nav": {
+    "map": "Map",
+    "routes": "My routes",
+    "favorites": "Favourites",
+    "suggest": "Suggest a place",
+    "admin": "Review",
+    "login": "Sign in",
+    "logout": "Sign out"
+  },
+  "toast": {
+    "suggestionCreated": {
+      "Pending": "New suggestion to review"
+    },
+    "suggestionReviewed": {
+      "Approved": "Your suggestion was approved",
+      "Rejected": "Your suggestion was rejected"
+    }
+  },
+  "auth": {
+    "heroTitle": "Plan your own cultural route across Türkiye",
+    "heroFavorites": "Save the places you want to see",
+    "heroRoutes": "Build a route, see the distances and let it find a shorter order",
+    "heroSuggest": "Suggest a missing place; an admin reviews it",
+    "loginTitle": "Welcome back",
+    "registerTitle": "Create an account",
+    "expired": "Your session has ended. Please sign in again.",
+    "displayName": "Name",
+    "email": "E-mail",
+    "password": "Password",
+    "passwordRule": "At least 8 characters, with a letter and a digit.",
+    "wrongPassword": "E-mail or password is wrong.",
+    "emailTaken": "This e-mail address is already registered.",
+    "invalid": "Please check the fields.",
+    "login": "Sign in",
+    "register": "Create account",
+    "toRegister": "No account yet? Create one",
+    "toLogin": "Already have an account? Sign in",
+    "demoAdmin": "Demo admin:"
+  },
+  "favorites": {
+    "title": "Favourites",
+    "subtitle": "Places you saved from the map.",
+    "planAll": "Plan a route with all of them",
+    "remove": "Remove",
+    "empty": "No favourites yet. Open a place on the map and press Save."
+  },
+  "routes": {
+    "newTitle": "New route",
+    "editTitle": "Edit route",
+    "name": "Route name",
+    "namePlaceholder": "e.g. Aegean tour",
+    "up": "Move up",
+    "down": "Move down",
+    "removeStop": "Remove stop",
+    "total": "Total: {{km}} km (straight line)",
+    "emptyDraft": "Add places with “Add to route” on the",
+    "limits": "{{minStops}}–{{maxStops}} stops.",
+    "error": "The route could not be saved.",
+    "save": "Save",
+    "optimize": "Shorten the order",
+    "new": "New",
+    "saved": "Saved routes",
+    "summary": "{{stops}} stops · {{km}} km",
+    "delete": "Delete route",
+    "noneSaved": "No saved routes yet."
+  },
+  "suggest": {
+    "title": "Suggest a place",
+    "subtitle": "Is a museum or site missing? Click its location on the map. An admin reviews every suggestion.",
+    "name": "Name",
+    "description": "Description",
+    "pickLocation": "Click the map to set the location.",
+    "sent": "Thank you! Your suggestion is waiting for review.",
+    "submit": "Send suggestion",
+    "mine": "My suggestions",
+    "reason": "Reason",
+    "none": "You have not suggested a place yet.",
+    "outside": "The location must be inside Türkiye and all fields must be valid."
+  },
+  "status": {
+    "Pending": "Waiting",
+    "Approved": "Approved",
+    "Rejected": "Rejected"
+  },
+  "admin": {
+    "title": "Review suggestions",
+    "subtitle": "Approving adds the place to the map; a rejection needs a reason the user will see.",
+    "by": "by {{name}}",
+    "approve": "Approve",
+    "reason": "Reason for rejection",
+    "reject": "Reject",
+    "none": "Nothing here."
   }
 }

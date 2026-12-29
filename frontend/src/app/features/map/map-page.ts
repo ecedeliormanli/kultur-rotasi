@@ -1,7 +1,11 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import type { FeatureCollection } from 'geojson';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AuthService } from '../../core/auth.service';
+import { FavoritesService } from '../../core/favorites.service';
+import { RouteDraftService } from '../../core/route-draft.service';
 import { LanguageService } from '../../core/language.service';
 import {
   GeoPoint,
@@ -28,12 +32,15 @@ import { environment } from '../../../environments/environment';
  */
 @Component({
   selector: 'app-map-page',
-  imports: [PlaceMap, TranslocoPipe],
+  imports: [PlaceMap, RouterLink, TranslocoPipe],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
 })
 export class MapPage {
   protected readonly language = inject(LanguageService);
+  protected readonly auth = inject(AuthService);
+  protected readonly favorites = inject(FavoritesService);
+  protected readonly draft = inject(RouteDraftService);
   private readonly http = inject(HttpClient);
 
   protected readonly placeTypes = placeTypes;
@@ -163,6 +170,15 @@ export class MapPage {
         this.imported.set(null);
         this.importError.set(error.error?.detail ?? error.error?.title ?? error.message);
       },
+    });
+  }
+
+  protected addToRoute(place: PlaceDetails): void {
+    this.draft.add({
+      slug: place.slug,
+      name: place.name,
+      latitude: place.latitude,
+      longitude: place.longitude,
     });
   }
 

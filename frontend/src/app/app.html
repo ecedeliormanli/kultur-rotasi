@@ -1,14 +1,52 @@
 <header class="app-header">
-  <div>
-    <h1>Kültür Rotası</h1>
-    <p>{{ 'app.tagline' | transloco }}</p>
-  </div>
+  <a routerLink="/" class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M4 28V14a12 12 0 0 1 24 0v14h-5V15a7 7 0 0 0-14 0v13z" fill="currentColor" />
+      <circle cx="16" cy="9" r="2.2" fill="#fbbf24" />
+    </svg>
+    <span>
+      <h1>Kültür Rotası</h1>
+      <p>{{ 'app.tagline' | transloco }}</p>
+    </span>
+  </a>
 
-  <div class="languages" role="group" [attr.aria-label]="'app.language' | transloco">
-    @for (code of languages; track code) {
-      <button type="button" [class.active]="language.current() === code" (click)="use(code)">
-        {{ code.toUpperCase() }}
+  <nav>
+    <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }">
+      {{ 'nav.map' | transloco }}
+    </a>
+    @if (auth.isSignedIn()) {
+      <a routerLink="/routes" routerLinkActive="current">
+        {{ 'nav.routes' | transloco }}
+        @if (draft.count()) {
+          <span class="count">{{ draft.count() }}</span>
+        }
+      </a>
+      <a routerLink="/favorites" routerLinkActive="current">{{ 'nav.favorites' | transloco }}</a>
+      <a routerLink="/suggest" routerLinkActive="current">{{ 'nav.suggest' | transloco }}</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="current">{{ 'nav.admin' | transloco }}</a>
+      }
+    }
+  </nav>
+
+  <div class="actions">
+    <div class="languages" role="group" [attr.aria-label]="'app.language' | transloco">
+      @for (code of languages; track code) {
+        <button type="button" [class.selected]="language.current() === code" (click)="use(code)">
+          {{ code.toUpperCase() }}
+        </button>
+      }
+    </div>
+    @if (auth.user(); as user) {
+      <span class="user" [title]="user.email">
+        <span class="avatar">{{ user.displayName.charAt(0).toUpperCase() }}</span>
+        {{ user.displayName }}
+      </span>
+      <button type="button" class="ghost" (click)="auth.logout()">
+        {{ 'nav.logout' | transloco }}
       </button>
+    } @else {
+      <a routerLink="/login" class="btn primary">{{ 'nav.login' | transloco }}</a>
     }
   </div>
 </header>
@@ -25,3 +63,13 @@
 <main>
   <router-outlet />
 </main>
+
+<div class="toasts" aria-live="polite">
+  @for (toast of notifications.toasts(); track toast.id) {
+    <div class="toast card" [class]="toast.suggestion.status">
+      <strong>{{ 'toast.' + toast.kind + '.' + toast.suggestion.status | transloco }}</strong>
+      <span>{{ toast.suggestion.name }} · {{ toast.suggestion.provinceName }}</span>
+      <button type="button" class="link" (click)="notifications.dismiss(toast.id)">×</button>
+    </div>
+  }
+</div>

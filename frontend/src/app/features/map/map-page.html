@@ -14,6 +14,29 @@
         <p class="badge">{{ 'detail.unesco' | transloco }}</p>
       }
       <p>{{ place.description }}</p>
+      @if (auth.isSignedIn()) {
+        <div class="detail-actions">
+          <button
+            type="button"
+            [class.active]="favorites.has(place.slug)"
+            (click)="favorites.toggle(place.slug)"
+          >
+            ★ {{ (favorites.has(place.slug) ? 'detail.saved' : 'detail.save') | transloco }}
+          </button>
+          <button
+            type="button"
+            [disabled]="draft.has(place.slug) || draft.isFull()"
+            (click)="addToRoute(place)"
+          >
+            {{ (draft.has(place.slug) ? 'detail.onRoute' : 'detail.addToRoute') | transloco }}
+          </button>
+        </div>
+      } @else {
+        <p class="meta">
+          <a routerLink="/login">{{ 'nav.login' | transloco }}</a>
+          {{ 'detail.signInHint' | transloco }}
+        </p>
+      }
     </section>
   } @else if (details.isLoading()) {
     <p class="panel">{{ 'detail.loading' | transloco }}</p>
