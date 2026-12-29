@@ -1,6 +1,7 @@
 using System.Reflection;
 using KulturRotasi.Application.Abstractions;
 using KulturRotasi.Infrastructure.Auth;
+using KulturRotasi.Infrastructure.Caching;
 using KulturRotasi.Infrastructure.Persistence;
 using KulturRotasi.Infrastructure.Persistence.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
         services.AddSingleton(TimeProvider.System);
+        services.AddAppCaching(configuration);
 
         return services;
     }

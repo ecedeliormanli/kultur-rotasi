@@ -1,6 +1,8 @@
 using FluentValidation;
 using KulturRotasi.Application.Abstractions;
+using KulturRotasi.Application.Common;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using NetTopologySuite.Simplify;
 
 namespace KulturRotasi.Application.Provinces.GetProvinceBoundaries;
@@ -19,10 +21,18 @@ public sealed class GetProvinceBoundariesQueryValidator : AbstractValidator<GetP
     }
 }
 
-public sealed class GetProvinceBoundariesHandler(IAppDbContext db)
+public sealed class GetProvinceBoundariesHandler(IAppDbContext db, HybridCache cache)
     : IQueryHandler<GetProvinceBoundariesQuery, IReadOnlyList<ProvinceBoundaryDto>>
 {
-    public async Task<IReadOnlyList<ProvinceBoundaryDto>> HandleAsync(GetProvinceBoundariesQuery query, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ProvinceBoundaryDto>> HandleAsync(GetProvinceBoundariesQuery query, CancellationToken cancellationToken) =>
+        await cache.GetOrCreateAsync(
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"provinces:boundaries:{query.ToleranceDegrees}"),
+            query,
+            LoadAsync,
+            tags: [CacheTags.Places],
+            cancellationToken: cancellationToken);
+
+    private async ValueTask<IReadOnlyList<ProvinceBoundaryDto>> LoadAsync(GetProvinceBoundariesQuery query, CancellationToken cancellationToken)
     {
         var provinces = await db.Provinces.AsNoTracking()
             .OrderBy(p => p.Id)

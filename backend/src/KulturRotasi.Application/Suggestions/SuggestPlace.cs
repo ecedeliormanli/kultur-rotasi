@@ -30,7 +30,7 @@ public sealed class SuggestPlaceValidator : AbstractValidator<SuggestPlaceComman
     }
 }
 
-public sealed class SuggestPlaceHandler(IAppDbContext db, TimeProvider clock) : ICommandHandler<SuggestPlaceCommand, SuggestionDto>
+public sealed class SuggestPlaceHandler(IAppDbContext db, TimeProvider clock, INotificationService notifications) : ICommandHandler<SuggestPlaceCommand, SuggestionDto>
 {
     public async Task<SuggestionDto> HandleAsync(SuggestPlaceCommand command, CancellationToken cancellationToken)
     {
@@ -55,9 +55,12 @@ public sealed class SuggestPlaceHandler(IAppDbContext db, TimeProvider clock) : 
         db.PlaceSuggestions.Add(suggestion);
         await db.SaveChangesAsync(cancellationToken);
 
-        return await db.PlaceSuggestions.AsNoTracking()
+        var dto = await db.PlaceSuggestions.AsNoTracking()
             .Where(s => s.Id == suggestion.Id)
             .ToDtos(db.Provinces)
             .SingleAsync(cancellationToken);
+
+        await notifications.SuggestionCreatedAsync(dto, cancellationToken);
+        return dto;
     }
 }

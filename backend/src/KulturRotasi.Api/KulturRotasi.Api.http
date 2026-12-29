@@ -126,3 +126,14 @@ Authorization: Bearer {{token}}
 ### Route as GeoJSON (LineString + stop points)
 GET {{api}}/api/routes/1/geojson
 Authorization: Bearer {{token}}
+
+### --- Operations ---
+
+### Liveness (no dependency checks)
+GET {{api}}/health/live
+
+### Readiness: database and Redis, as JSON
+GET {{api}}/health/ready
+
+### Real-time notifications: connect a SignalR client to {{api}}/hubs/notifications?access_token=...
+### Admins receive "suggestionCreated", the author receives "suggestionReviewed".

@@ -37,6 +37,22 @@ public static class AuthSetup
                     RoleClaimType = AuthClaims.Role,
                     ClockSkew = TimeSpan.FromSeconds(30),
                 };
+
+                // Browsers cannot set headers on a WebSocket, so the SignalR client sends the token in the query string.
+                // Accept it there only for the hub path.
+                bearer.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var token = context.Request.Query["access_token"];
+                        if (!string.IsNullOrEmpty(token) && context.Request.Path.StartsWithSegments(Notifications.NotificationsHub.Path))
+                        {
+                            context.Token = token;
+                        }
+
+                        return Task.CompletedTask;
+                    },
+                };
             });
 
         services.AddAuthorizationBuilder()
