@@ -23,6 +23,24 @@ namespace KulturRotasi.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("KulturRotasi.Domain.Favorites.Favorite", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlaceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("UserId", "PlaceId");
+
+                    b.HasIndex("PlaceId");
+
+                    b.ToTable("Favorites", (string)null);
+                });
+
             modelBuilder.Entity("KulturRotasi.Domain.Places.Place", b =>
                 {
                     b.Property<int>("Id")
@@ -78,6 +96,35 @@ namespace KulturRotasi.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Provinces", (string)null);
+                });
+
+            modelBuilder.Entity("KulturRotasi.Domain.Routes.TravelRoute", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Routes", (string)null);
                 });
 
             modelBuilder.Entity("KulturRotasi.Domain.Suggestions.PlaceSuggestion", b =>
@@ -195,6 +242,21 @@ namespace KulturRotasi.Infrastructure.Persistence.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
+            modelBuilder.Entity("KulturRotasi.Domain.Favorites.Favorite", b =>
+                {
+                    b.HasOne("KulturRotasi.Domain.Places.Place", null)
+                        .WithMany()
+                        .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("KulturRotasi.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("KulturRotasi.Domain.Places.Place", b =>
                 {
                     b.HasOne("KulturRotasi.Domain.Provinces.Province", "Province")
@@ -234,6 +296,52 @@ namespace KulturRotasi.Infrastructure.Persistence.Migrations
                     b.Navigation("Province");
 
                     b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("KulturRotasi.Domain.Routes.TravelRoute", b =>
+                {
+                    b.HasOne("KulturRotasi.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("KulturRotasi.Domain.Routes.RouteStop", "Stops", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            SqlServerPropertyBuilderExtensions.UseIdentityColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("PlaceId")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("Position")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("RouteId")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PlaceId");
+
+                            b1.HasIndex("RouteId");
+
+                            b1.ToTable("RouteStops", (string)null);
+
+                            b1.HasOne("KulturRotasi.Domain.Places.Place", null)
+                                .WithMany()
+                                .HasForeignKey("PlaceId")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired();
+
+                            b1.WithOwner()
+                                .HasForeignKey("RouteId");
+                        });
+
+                    b.Navigation("Stops");
                 });
 
             modelBuilder.Entity("KulturRotasi.Domain.Suggestions.PlaceSuggestion", b =>

@@ -1,5 +1,7 @@
+using KulturRotasi.Domain.Favorites;
 using KulturRotasi.Domain.Places;
 using KulturRotasi.Domain.Provinces;
+using KulturRotasi.Domain.Routes;
 using KulturRotasi.Domain.Suggestions;
 using KulturRotasi.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +18,8 @@ public interface IAppDbContext
     DbSet<Province> Provinces { get; }
     DbSet<User> Users { get; }
     DbSet<PlaceSuggestion> PlaceSuggestions { get; }
+    DbSet<Favorite> Favorites { get; }
+    DbSet<TravelRoute> Routes { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

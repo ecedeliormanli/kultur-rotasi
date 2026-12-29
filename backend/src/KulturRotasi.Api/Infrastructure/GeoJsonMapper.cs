@@ -1,7 +1,9 @@
 using KulturRotasi.Application.Places;
 using KulturRotasi.Application.Provinces;
+using KulturRotasi.Application.Routes;
 using KulturRotasi.Domain.Common;
 using NetTopologySuite.Features;
+using NetTopologySuite.Geometries;
 
 namespace KulturRotasi.Api.Infrastructure;
 
@@ -29,6 +31,39 @@ internal static class GeoJsonMapper
                     { "provinceId", place.ProvinceId },
                     { "provinceName", place.ProvinceName },
                     { "isUnescoWorldHeritage", place.IsUnescoWorldHeritage },
+                }));
+        }
+
+        return collection;
+    }
+
+    /// <summary>A route as one LineString (the path) followed by a numbered Point per stop.</summary>
+    public static FeatureCollection ToFeatureCollection(RouteDetailsDto route)
+    {
+        var path = Geo.Factory.CreateLineString(route.Stops
+            .Select(s => new Coordinate(s.Place.Longitude, s.Place.Latitude))
+            .ToArray());
+
+        var collection = new FeatureCollection
+        {
+            new Feature(path, new AttributesTable
+            {
+                { "routeId", route.Id },
+                { "name", route.Name },
+                { "totalDistanceKm", route.TotalDistanceKm },
+            }),
+        };
+
+        foreach (var stop in route.Stops)
+        {
+            collection.Add(new Feature(
+                Geo.CreatePoint(stop.Place.Latitude, stop.Place.Longitude),
+                new AttributesTable
+                {
+                    { "position", stop.Position },
+                    { "slug", stop.Place.Slug },
+                    { "name", stop.Place.Name },
+                    { "distanceFromPreviousKm", stop.DistanceFromPreviousKm },
                 }));
         }
 
