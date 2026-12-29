@@ -5,7 +5,7 @@
 [![CI](https://github.com/ecedeliormanli/kultur-rotasi/actions/workflows/ci.yml/badge.svg)](https://github.com/ecedeliormanli/kultur-rotasi/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Status:** early development. The API is read-only: it serves and analyses data but does not store user input yet. This is a personal portfolio project built to learn ASP.NET Core and GIS (spatial data, OGC services).
+> **Status:** in development. The map and spatial queries work in the Angular app. Accounts, suggestions, favourites, routes and notifications exist in the API (with tests) but have no screens in the Angular app yet. This is a personal portfolio project built to learn ASP.NET Core and GIS (spatial data, OGC services).
 > It is not affiliated with the Republic of Türkiye Ministry of Culture and Tourism or any public institution.
 
 **Live demo:** [ecedeliormanli.github.io/kultur-rotasi](https://ecedeliormanli.github.io/kultur-rotasi/). It is a static, browser-only build of the frontend: the same seed data is answered in the browser, with no live API, database or GeoServer behind it. To see the full stack, run it locally (below).
@@ -24,20 +24,26 @@
 - WMS and WFS layers served by GeoServer, when run locally with Docker (`gis` profile)
 - Turkish and English UI and content
 
+API only (no Angular screens yet):
+
+- Registration and sign-in with JWT, `User` and `Admin` roles, rate-limited sign-in
+- "Suggest a place" with admin approval or rejection; the province is found from the point (point-in-polygon)
+- Favourite places and personal routes with leg distances, route optimisation (nearest neighbour) and GeoJSON export
+- Live notifications with SignalR (new suggestion for admins, decision for the author)
+- Redis-backed cache (HybridCache) for province statistics and borders
+- Structured logging with Serilog, liveness and readiness health checks
+
 ## Not implemented yet
 
-- Sign-in with `User` and `Admin` roles (JWT), OWASP hardening
-- "Suggest a place" workflow with admin approval
-- Live notifications (SignalR)
-- Favourites and personal routes
+- Angular screens for sign-in, suggestions, favourites, routes and notifications
 - Deployment of the full stack (API and database); only the static demo above is online
 
 ## Tech stack
 
 | Layer | Technology |
 | --- | --- |
-| Backend | ASP.NET Core 10 Web API, C# |
-| Data | SQL Server 2025 (spatial `geography`), EF Core 10, NetTopologySuite |
+| Backend | ASP.NET Core 10 Web API, C#, JWT bearer auth, SignalR, Serilog |
+| Data | SQL Server 2025 (spatial `geography`), EF Core 10, NetTopologySuite, Redis (HybridCache) |
 | GIS | GeoServer (WMS / WFS), Leaflet, GeoJSON, KML |
 | Testing | xUnit, WebApplicationFactory, Testcontainers |
 | Frontend | Angular 22 (standalone components, signals, httpResource), Leaflet, Transloco |
@@ -57,8 +63,10 @@ Infrastructure ┘
 | --- | --- |
 | `KulturRotasi.Domain` | Entities and domain rules. No dependencies on other layers. |
 | `KulturRotasi.Application` | Use cases (commands and queries), DTOs, validation, interfaces. |
-| `KulturRotasi.Infrastructure` | EF Core, migrations, seed data. |
-| `KulturRotasi.Api` | Controllers, middleware, dependency injection setup, OpenAPI. |
+| `KulturRotasi.Infrastructure` | EF Core, migrations, seed data, password hashing, Redis cache. |
+| `KulturRotasi.Api` | Controllers, JWT setup, SignalR hub, middleware, logging, OpenAPI. |
+
+Use cases are plain classes behind `IQueryHandler` and `ICommandHandler` (CQRS without MediatR). A decorator runs FluentValidation before every handler.
 
 ## API
 
@@ -78,6 +86,26 @@ Texts are returned in the language from `Accept-Language` or `?culture=` (`tr` o
 | `GET` | `/api/provinces/geojson?toleranceDegrees=` | Simplified province borders as GeoJSON |
 | `POST` | `/api/import/preview` | Converts an uploaded GeoJSON or KML file to GeoJSON for the map (nothing is saved) |
 
+Accounts and personal data (send `Authorization: Bearer <token>`; Swagger UI has an **Authorize** button):
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/api/auth/register`, `/api/auth/login` | Create an account or sign in; returns a JWT |
+| `GET` | `/api/auth/me` | The signed-in user |
+| `POST` | `/api/suggestions` | Suggest a place (waits for admin approval) |
+| `GET` | `/api/suggestions/mine` | Own suggestions and their status |
+| `GET` | `/api/admin/suggestions?status=` | Admin: all suggestions |
+| `POST` | `/api/admin/suggestions/{id}/approve`, `/reject` | Admin: approve (creates the place) or reject with a reason |
+| `GET` `PUT` `DELETE` | `/api/me/favorites`, `/api/me/favorites/{slug}` | Favourite places |
+| `GET` `POST` | `/api/routes` | Own routes; create a route from place slugs |
+| `GET` `PUT` `DELETE` | `/api/routes/{id}` | One route with leg distances |
+| `POST` | `/api/routes/{id}/optimize` | Reorder stops to shorten the route |
+| `GET` | `/api/routes/{id}/geojson` | Route as a LineString plus stop points |
+| WebSocket | `/hubs/notifications` | SignalR: `suggestionCreated` (admins), `suggestionReviewed` (author) |
+| `GET` | `/health/live`, `/health/ready` | Liveness, and readiness of SQL Server and Redis (JSON) |
+
+In Development an admin account is created from `appsettings.Development.json` (`Auth:SeedAdmin`). New registrations always get the `User` role.
+
 All spatial work (distance, buffer, point-in-polygon) runs inside SQL Server on `geography` columns with spatial indexes.
 
 ## Getting started
@@ -94,7 +122,7 @@ All spatial work (distance, buffer, point-in-polygon) runs inside SQL Server on 
 git clone https://github.com/ecedeliormanli/kultur-rotasi.git
 cd kultur-rotasi
 
-# 1. Database (SQL Server in Docker)
+# 1. Database and cache (SQL Server and Redis in Docker)
 cp .env.example .env          # if you change the password, also change it in appsettings.Development.json
 docker compose up -d
 
@@ -126,7 +154,7 @@ Sample WMS / WFS requests and an explanation of the standards: [docs/geoserver.m
 ### Tests
 
 ```bash
-cd backend && dotnet test      # integration tests start their own SQL Server with Testcontainers (Docker required)
+cd backend && dotnet test      # integration tests start their own SQL Server and Redis with Testcontainers (Docker required)
 cd frontend && npm run test:ci
 ```
 
@@ -160,9 +188,11 @@ kultur-rotasi/
 - [x] M3 Angular + Leaflet map, Turkish and English UI
 - [x] M4 Thematic map, heatmap, GeoJSON and KML import and export
 - [x] M5 GeoServer WMS and WFS layers
-- [ ] M6 Authentication, roles, OWASP hardening, suggestion workflow, BPMN
-- [ ] M7 Favourites, routes, SignalR notifications, Redis cache
-- [ ] M8 Structured logging, health checks, Azure deployment
+- [x] M6 Authentication (JWT), roles, rate limiting, suggestion and approval workflow (API)
+- [x] M7 Favourites, routes, SignalR notifications, Redis cache (API)
+- [x] M8 Structured logging, health checks
+- [ ] Angular screens for accounts, suggestions, favourites and routes
+- [ ] Azure deployment
 
 ## How it was built
 
