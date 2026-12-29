@@ -10,6 +10,7 @@ using KulturRotasi.Infrastructure.Persistence;
 using NetTopologySuite.IO.Converters;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddSerilogLogging();
 
 builder.Services
     .AddApplication()
@@ -39,8 +40,7 @@ builder.Services.AddOpenApi(options =>
     options.AddSchemaTransformer(EnumSchemaTransformer.TransformAsync);
     options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<AppDbContext>("database");
+builder.Services.AddAppHealthChecks();
 
 var app = builder.Build();
 
@@ -49,6 +49,7 @@ if (app.Configuration.GetValue<bool>("Database:MigrateAndSeedOnStartup"))
     await app.Services.MigrateAndSeedAsync();
 }
 
+app.UseRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -65,7 +66,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapAppHealthChecks();
 
 await app.RunAsync();
 
