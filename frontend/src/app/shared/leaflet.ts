@@ -5,12 +5,12 @@ import 'leaflet.heat';
 
 export default L;
 
-/** Light, muted base map (CARTO Voyager on OpenStreetMap data), so coloured markers stand out. */
+/** OpenStreetMap tiles (no API key), muted with CSS (.base-tiles in styles.scss) so coloured markers stand out. */
 export function baseLayer(): L.TileLayer {
-  return L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    className: 'base-tiles',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
 }
 
