@@ -54,7 +54,9 @@
             {{ suggestion.createdAt.slice(0, 10) }}
           </span>
           @if (suggestion.rejectionReason) {
-            <span class="meta">{{ 'suggest.reason' | transloco }}: {{ suggestion.rejectionReason }}</span>
+            <span class="meta"
+              >{{ 'suggest.reason' | transloco }}: {{ suggestion.rejectionReason }}</span
+            >
           }
         </div>
         <span class="badge" [class]="suggestion.status">

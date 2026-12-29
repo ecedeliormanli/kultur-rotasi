@@ -16,7 +16,9 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withFetch(),
       // The token is added first; in the GitHub Pages demo /api requests are then answered in the browser
-      withInterceptors(environment.demo ? [authInterceptor, demoApiInterceptor] : [authInterceptor]),
+      withInterceptors(
+        environment.demo ? [authInterceptor, demoApiInterceptor] : [authInterceptor],
+      ),
     ),
     provideTransloco({
       config: {

@@ -26,32 +26,47 @@ export class RoutesPage {
 
   protected readonly saved = httpResource<RouteSummary[]>(() => '/api/routes');
 
-  /** The saved route being edited (null for a new one) and its last answer from the API. */
-  protected readonly editing = signal<RouteDetails | null>(null);
-  protected readonly name = signal('');
+  /** The API's last answer for the route being edited: leg distances and total. */
+  protected readonly calculated = signal<RouteDetails | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal(false);
 
   /** Leg distances are shown while the plan still matches what the API last calculated. */
   protected readonly legs = computed(() => {
-    const route = this.editing();
+    const route = this.calculated();
     const slugs = this.draft.stops().map((s) => s.slug);
     const matches =
-      route && route.stops.length === slugs.length && route.stops.every((s, i) => s.place.slug === slugs[i]);
+      route &&
+      route.stops.length === slugs.length &&
+      route.stops.every((s, i) => s.place.slug === slugs[i]);
     return matches ? route : null;
   });
 
   protected readonly canSave = computed(
-    () => this.name().trim().length > 0 && this.draft.count() >= routeLimits.minStops && !this.busy(),
+    () =>
+      this.draft.name().trim().length > 0 &&
+      this.draft.count() >= routeLimits.minStops &&
+      !this.busy(),
   );
+
+  constructor() {
+    // Coming back to a saved route that is being edited: fetch its distances again
+    const routeId = this.draft.routeId();
+    if (routeId) {
+      this.open(routeId);
+    }
+  }
 
   protected open(id: number): void {
     this.run(this.http.get<RouteDetails>(`/api/routes/${id}`, this.headers()));
   }
 
   protected save(): void {
-    const body = { name: this.name().trim(), placeSlugs: this.draft.stops().map((s) => s.slug) };
-    const id = this.editing()?.id;
+    const body = {
+      name: this.draft.name().trim(),
+      placeSlugs: this.draft.stops().map((s) => s.slug),
+    };
+    const id = this.draft.routeId();
     this.run(
       id
         ? this.http.put<RouteDetails>(`/api/routes/${id}`, body, this.headers())
@@ -60,12 +75,18 @@ export class RoutesPage {
   }
 
   protected optimize(): void {
-    this.run(this.http.post<RouteDetails>(`/api/routes/${this.editing()!.id}/optimize`, null, this.headers()));
+    this.run(
+      this.http.post<RouteDetails>(
+        `/api/routes/${this.draft.routeId()}/optimize`,
+        null,
+        this.headers(),
+      ),
+    );
   }
 
   protected remove(id: number): void {
     this.http.delete(`/api/routes/${id}`).subscribe(() => {
-      if (this.editing()?.id === id) {
+      if (this.draft.routeId() === id) {
         this.startNew();
       }
       this.saved.reload();
@@ -73,8 +94,7 @@ export class RoutesPage {
   }
 
   protected startNew(): void {
-    this.editing.set(null);
-    this.name.set('');
+    this.calculated.set(null);
     this.draft.clear();
   }
 
@@ -84,9 +104,10 @@ export class RoutesPage {
     this.error.set(false);
     request.subscribe({
       next: (route) => {
-        this.editing.set(route);
-        this.name.set(route.name);
-        this.draft.replace(
+        this.calculated.set(route);
+        this.draft.load(
+          route.id,
+          route.name,
           route.stops.map(({ place }) => ({
             slug: place.slug,
             name: place.name,

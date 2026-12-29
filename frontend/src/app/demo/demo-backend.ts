@@ -114,7 +114,9 @@ export class DemoBackend {
 
   setFavorite(token: string | null, slug: string, on: boolean): void {
     const userId = this.user(token).id;
-    this.data.favorites = this.data.favorites.filter((f) => !(f.userId === userId && f.slug === slug));
+    this.data.favorites = this.data.favorites.filter(
+      (f) => !(f.userId === userId && f.slug === slug),
+    );
     if (on) {
       this.placeOrThrow(slug, 'tr');
       this.data.favorites.push({ userId, slug });
@@ -143,18 +145,33 @@ export class DemoBackend {
     return this.details(this.ownRoute(token, id), language);
   }
 
-  saveRoute(token: string | null, id: number | null, body: RouteRequest, language: string): RouteDetails {
+  saveRoute(
+    token: string | null,
+    id: number | null,
+    body: RouteRequest,
+    language: string,
+  ): RouteDetails {
     const userId = this.user(token).id;
     const slugs = body.placeSlugs ?? [];
-    if (!body.name?.trim() || slugs.length < routeLimits.minStops || slugs.length > routeLimits.maxStops) {
-      throw new DemoError(400, `A route needs a name and ${routeLimits.minStops}–${routeLimits.maxStops} stops.`);
+    if (
+      !body.name?.trim() ||
+      slugs.length < routeLimits.minStops ||
+      slugs.length > routeLimits.maxStops
+    ) {
+      throw new DemoError(
+        400,
+        `A route needs a name and ${routeLimits.minStops}–${routeLimits.maxStops} stops.`,
+      );
     }
     if (new Set(slugs).size !== slugs.length) {
       throw new DemoError(400, 'A place can be on a route only once.');
     }
     slugs.forEach((slug) => this.placeOrThrow(slug, language));
 
-    const route = id === null ? { id: this.data.nextId++, userId, name: '', slugs: [], updatedAt: '' } : this.ownRoute(token, id);
+    const route =
+      id === null
+        ? { id: this.data.nextId++, userId, name: '', slugs: [], updatedAt: '' }
+        : this.ownRoute(token, id);
     route.name = body.name.trim();
     route.slugs = [...slugs];
     route.updatedAt = new Date().toISOString();
@@ -175,7 +192,12 @@ export class DemoBackend {
       remaining.sort((a, b) => distance(current, a) - distance(current, b));
       order.push(remaining.shift()!);
     }
-    return this.saveRoute(token, id, { name: route.name, placeSlugs: order.map((p) => p.slug) }, language);
+    return this.saveRoute(
+      token,
+      id,
+      { name: route.name, placeSlugs: order.map((p) => p.slug) },
+      language,
+    );
   }
 
   deleteRoute(token: string | null, id: number): void {
@@ -186,7 +208,14 @@ export class DemoBackend {
 
   suggest(
     token: string | null,
-    body: { name: string; description?: string; type: PlaceType; latitude: number; longitude: number; language?: string },
+    body: {
+      name: string;
+      description?: string;
+      type: PlaceType;
+      latitude: number;
+      longitude: number;
+      language?: string;
+    },
   ): Suggestion {
     const user = this.user(token);
     if (!body.name?.trim()) {
@@ -253,7 +282,11 @@ export class DemoBackend {
       this.addPlace(suggestion);
     }
     this.save();
-    demoEvents.next({ kind: 'suggestionReviewed', userId: suggestion.userId, suggestion: strip(suggestion) });
+    demoEvents.next({
+      kind: 'suggestionReviewed',
+      userId: suggestion.userId,
+      suggestion: strip(suggestion),
+    });
     return strip(suggestion);
   }
 
@@ -326,7 +359,15 @@ export class DemoBackend {
     }
     return {
       nextId: 2,
-      users: [{ id: 1, email: demoAdmin.email, displayName: 'Admin', role: 'Admin', password: demoAdmin.password }],
+      users: [
+        {
+          id: 1,
+          email: demoAdmin.email,
+          displayName: 'Admin',
+          role: 'Admin',
+          password: demoAdmin.password,
+        },
+      ],
       favorites: [],
       routes: [],
       suggestions: [],

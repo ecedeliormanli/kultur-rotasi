@@ -1,14 +1,14 @@
 <div class="layout">
   <aside>
     <section class="panel">
-      <h3>{{ (editing() ? 'routes.editTitle' : 'routes.newTitle') | transloco }}</h3>
+      <h3>{{ (draft.routeId() ? 'routes.editTitle' : 'routes.newTitle') | transloco }}</h3>
       <label>
         {{ 'routes.name' | transloco }}
         <input
           maxlength="100"
           [placeholder]="'routes.namePlaceholder' | transloco"
-          [value]="name()"
-          (input)="name.set($any($event.target).value)"
+          [value]="draft.name()"
+          (input)="draft.rename($any($event.target).value)"
         />
       </label>
 
@@ -25,9 +25,32 @@
                   }
                 }
               </span>
-              <button type="button" class="icon" [disabled]="i === 0" (click)="draft.move(i, -1)" [attr.aria-label]="'routes.up' | transloco">↑</button>
-              <button type="button" class="icon" [disabled]="last" (click)="draft.move(i, 1)" [attr.aria-label]="'routes.down' | transloco">↓</button>
-              <button type="button" class="icon danger" (click)="draft.remove(stop.slug)" [attr.aria-label]="'routes.removeStop' | transloco">✕</button>
+              <button
+                type="button"
+                class="icon"
+                [disabled]="i === 0"
+                (click)="draft.move(i, -1)"
+                [attr.aria-label]="'routes.up' | transloco"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="icon"
+                [disabled]="last"
+                (click)="draft.move(i, 1)"
+                [attr.aria-label]="'routes.down' | transloco"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                class="icon danger"
+                (click)="draft.remove(stop.slug)"
+                [attr.aria-label]="'routes.removeStop' | transloco"
+              >
+                ✕
+              </button>
             </li>
           }
         </ol>
@@ -64,12 +87,21 @@
     <section class="panel">
       <h3>{{ 'routes.saved' | transloco }}</h3>
       @for (route of saved.value() ?? []; track route.id) {
-        <div class="saved" [class.current]="editing()?.id === route.id">
+        <div class="saved" [class.current]="draft.routeId() === route.id">
           <button type="button" class="link" (click)="open(route.id)">{{ route.name }}</button>
           <span class="meta">
-            {{ 'routes.summary' | transloco: { stops: route.stopCount, km: route.totalDistanceKm } }}
+            {{
+              'routes.summary' | transloco: { stops: route.stopCount, km: route.totalDistanceKm }
+            }}
           </span>
-          <button type="button" class="icon danger" (click)="remove(route.id)" [attr.aria-label]="'routes.delete' | transloco">✕</button>
+          <button
+            type="button"
+            class="icon danger"
+            (click)="remove(route.id)"
+            [attr.aria-label]="'routes.delete' | transloco"
+          >
+            ✕
+          </button>
         </div>
       } @empty {
         <p class="meta">{{ 'routes.noneSaved' | transloco }}</p>

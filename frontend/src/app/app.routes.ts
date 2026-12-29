@@ -11,8 +11,7 @@ export const routes: Routes = [
   {
     path: 'favorites',
     canActivate: [signedInGuard],
-    loadComponent: () =>
-      import('./features/favorites/favorites-page').then((m) => m.FavoritesPage),
+    loadComponent: () => import('./features/favorites/favorites-page').then((m) => m.FavoritesPage),
   },
   {
     path: 'routes',

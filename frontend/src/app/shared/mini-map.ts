@@ -87,7 +87,12 @@ export class MiniMap {
     }
 
     if (points.length) {
-      this.map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 10 });
+      // No animation: a zoom still running when the page closes makes Leaflet throw
+      this.map.fitBounds(L.latLngBounds(points), {
+        padding: [40, 40],
+        maxZoom: 10,
+        animate: false,
+      });
     }
   }
 }

@@ -269,9 +269,12 @@ export class PlaceMap {
         fillOpacity: 0.7,
       }),
       onEachFeature: (feature, layer) =>
-        layer.bindTooltip(textContent(`${feature.properties.name}: ${feature.properties.placeCount}`), {
-          sticky: true,
-        }),
+        layer.bindTooltip(
+          textContent(`${feature.properties.name}: ${feature.properties.placeCount}`),
+          {
+            sticky: true,
+          },
+        ),
     }).addTo(this.provinceLayer);
   }
 

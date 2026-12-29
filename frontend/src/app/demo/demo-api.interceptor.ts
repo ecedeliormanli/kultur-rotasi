@@ -73,7 +73,12 @@ function handle(
   if (endpoint) {
     try {
       const token = request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? null;
-      const accountRequest = { token, body: request.body as never, params: url.searchParams, language };
+      const accountRequest = {
+        token,
+        body: request.body as never,
+        params: url.searchParams,
+        language,
+      };
       const body = endpoint.handler(backend, accountRequest, endpoint.match![1]) ?? null;
       return of(new HttpResponse({ status: body === null ? 204 : 200, body, url: url.href }));
     } catch (error) {
@@ -107,19 +112,41 @@ const accountEndpoints: [method: string, path: RegExp, handler: AccountHandler][
   ['POST', /^\/api\/auth\/login$/, (b, r) => b.login(r.body)],
   ['GET', /^\/api\/auth\/me$/, (b, r) => b.me(r.token)],
   ['GET', /^\/api\/me\/favorites$/, (b, r) => b.favorites(r.token, r.language)],
-  ['PUT', /^\/api\/me\/favorites\/([^/]+)$/, (b, r, slug) => b.setFavorite(r.token, decodeURIComponent(slug), true)],
-  ['DELETE', /^\/api\/me\/favorites\/([^/]+)$/, (b, r, slug) => b.setFavorite(r.token, decodeURIComponent(slug), false)],
+  [
+    'PUT',
+    /^\/api\/me\/favorites\/([^/]+)$/,
+    (b, r, slug) => b.setFavorite(r.token, decodeURIComponent(slug), true),
+  ],
+  [
+    'DELETE',
+    /^\/api\/me\/favorites\/([^/]+)$/,
+    (b, r, slug) => b.setFavorite(r.token, decodeURIComponent(slug), false),
+  ],
   ['GET', /^\/api\/routes$/, (b, r) => b.routes(r.token)],
   ['POST', /^\/api\/routes$/, (b, r) => b.saveRoute(r.token, null, r.body, r.language)],
   ['GET', /^\/api\/routes\/(\d+)$/, (b, r, id) => b.route(r.token, +id, r.language)],
   ['PUT', /^\/api\/routes\/(\d+)$/, (b, r, id) => b.saveRoute(r.token, +id, r.body, r.language)],
   ['DELETE', /^\/api\/routes\/(\d+)$/, (b, r, id) => b.deleteRoute(r.token, +id)],
-  ['POST', /^\/api\/routes\/(\d+)\/optimize$/, (b, r, id) => b.optimizeRoute(r.token, +id, r.language)],
+  [
+    'POST',
+    /^\/api\/routes\/(\d+)\/optimize$/,
+    (b, r, id) => b.optimizeRoute(r.token, +id, r.language),
+  ],
   ['POST', /^\/api\/suggestions$/, (b, r) => b.suggest(r.token, r.body)],
   ['GET', /^\/api\/suggestions\/mine$/, (b, r) => b.suggestions(r.token, true, null)],
-  ['GET', /^\/api\/admin\/suggestions$/, (b, r) =>
-    b.suggestions(r.token, false, r.params.get('status') as SuggestionStatus | null)],
-  ['POST', /^\/api\/admin\/suggestions\/(\d+)\/approve$/, (b, r, id) => b.review(r.token, +id, true)],
-  ['POST', /^\/api\/admin\/suggestions\/(\d+)\/reject$/, (b, r, id) =>
-    b.review(r.token, +id, false, (r.body as { reason?: string }).reason)],
+  [
+    'GET',
+    /^\/api\/admin\/suggestions$/,
+    (b, r) => b.suggestions(r.token, false, r.params.get('status') as SuggestionStatus | null),
+  ],
+  [
+    'POST',
+    /^\/api\/admin\/suggestions\/(\d+)\/approve$/,
+    (b, r, id) => b.review(r.token, +id, true),
+  ],
+  [
+    'POST',
+    /^\/api\/admin\/suggestions\/(\d+)\/reject$/,
+    (b, r, id) => b.review(r.token, +id, false, (r.body as { reason?: string }).reason),
+  ],
 ];

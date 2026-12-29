@@ -6,7 +6,12 @@
 
   <div class="tabs" role="tablist">
     @for (value of statuses; track value) {
-      <button type="button" role="tab" [class.active]="status() === value" (click)="status.set(value)">
+      <button
+        type="button"
+        role="tab"
+        [class.active]="status() === value"
+        (click)="status.set(value)"
+      >
         {{ 'status.' + value | transloco }}
       </button>
     }
@@ -19,7 +24,10 @@
   <div class="columns">
     <div class="card list">
       @for (suggestion of suggestions.value() ?? []; track suggestion.id) {
-        <article [class.current]="selected()?.id === suggestion.id" (click)="selected.set(suggestion)">
+        <article
+          [class.current]="selected()?.id === suggestion.id"
+          (click)="selected.set(suggestion)"
+        >
           <div class="head">
             <strong>{{ suggestion.name }}</strong>
             <span class="badge" [class]="suggestion.status">

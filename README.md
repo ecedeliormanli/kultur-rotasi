@@ -5,10 +5,10 @@
 [![CI](https://github.com/ecedeliormanli/kultur-rotasi/actions/workflows/ci.yml/badge.svg)](https://github.com/ecedeliormanli/kultur-rotasi/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-> **Status:** in development. The map and spatial queries work in the Angular app. Accounts, suggestions, favourites, routes and notifications exist in the API (with tests) but have no screens in the Angular app yet. This is a personal portfolio project built to learn ASP.NET Core and GIS (spatial data, OGC services).
+> **Status:** in development. This is a personal portfolio project built to learn ASP.NET Core and GIS (spatial data, OGC services).
 > It is not affiliated with the Republic of Türkiye Ministry of Culture and Tourism or any public institution.
 
-**Live demo:** [ecedeliormanli.github.io/kultur-rotasi](https://ecedeliormanli.github.io/kultur-rotasi/). It is a static, browser-only build of the frontend: the same seed data is answered in the browser, with no live API, database or GeoServer behind it. To see the full stack, run it locally (below).
+**Live demo:** [ecedeliormanli.github.io/kultur-rotasi](https://ecedeliormanli.github.io/kultur-rotasi/). It is a static, browser-only build of the frontend: the same seed data is answered in the browser, with no live API, database or GeoServer behind it. Accounts, favourites, routes and suggestions work there too, but are stored only in the visitor's browser (demo admin: `admin@demo.kultur-rotasi` / `demo1234`). To see the full stack, run it locally (below).
 
 ![Map of Türkiye with places coloured by type and provinces shaded by the number of places](docs/images/map.png)
 
@@ -23,19 +23,15 @@
 - GeoJSON and KML export; preview of an uploaded GeoJSON or KML file on the map (nothing is saved)
 - WMS and WFS layers served by GeoServer, when run locally with Docker (`gis` profile)
 - Turkish and English UI and content
-
-API only (no Angular screens yet):
-
 - Registration and sign-in with JWT, `User` and `Admin` roles, rate-limited sign-in
-- "Suggest a place" with admin approval or rejection; the province is found from the point (point-in-polygon)
-- Favourite places and personal routes with leg distances, route optimisation (nearest neighbour) and GeoJSON export
+- "Suggest a place" by clicking the map, with admin approval or rejection; the province is found from the point (point-in-polygon)
+- Favourite places and a route planner: ordered stops drawn on the map, leg distances, route optimisation (nearest neighbour); routes also as GeoJSON from the API
 - Live notifications with SignalR (new suggestion for admins, decision for the author)
 - Redis-backed cache (HybridCache) for province statistics and borders
 - Structured logging with Serilog, liveness and readiness health checks
 
 ## Not implemented yet
 
-- Angular screens for sign-in, suggestions, favourites, routes and notifications
 - Deployment of the full stack (API and database); only the static demo above is online
 
 ## Tech stack
@@ -46,7 +42,7 @@ API only (no Angular screens yet):
 | Data | SQL Server 2025 (spatial `geography`), EF Core 10, NetTopologySuite, Redis (HybridCache) |
 | GIS | GeoServer (WMS / WFS), Leaflet, GeoJSON, KML |
 | Testing | xUnit, WebApplicationFactory, Testcontainers |
-| Frontend | Angular 22 (standalone components, signals, httpResource), Leaflet, Transloco |
+| Frontend | Angular 22 (standalone components, signals, httpResource), Leaflet, Transloco, SignalR client |
 | DevOps | Docker Compose, GitHub Actions |
 
 ## Architecture
@@ -191,7 +187,7 @@ kultur-rotasi/
 - [x] M6 Authentication (JWT), roles, rate limiting, suggestion and approval workflow (API)
 - [x] M7 Favourites, routes, SignalR notifications, Redis cache (API)
 - [x] M8 Structured logging, health checks
-- [ ] Angular screens for accounts, suggestions, favourites and routes
+- [x] Angular screens for accounts, suggestions, admin review, favourites and routes
 - [ ] Azure deployment
 
 ## How it was built

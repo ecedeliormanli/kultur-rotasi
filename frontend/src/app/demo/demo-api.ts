@@ -154,7 +154,10 @@ export class DemoApi {
       for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
         const [xi, yi] = ring[i];
         const [xj, yj] = ring[j];
-        if (yi > latitude !== yj > latitude && longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi) {
+        if (
+          yi > latitude !== yj > latitude &&
+          longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi
+        ) {
           result = !result;
         }
       }
@@ -164,7 +167,9 @@ export class DemoApi {
       const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
       return polygons.some(([outer, ...holes]) => inside(outer) && !holes.some(inside));
     });
-    return feature ? { plateCode: feature.properties.plateCode, name: feature.properties.name } : null;
+    return feature
+      ? { plateCode: feature.properties.plateCode, name: feature.properties.name }
+      : null;
   }
 
   private text(place: DemoPlace, language: string) {
