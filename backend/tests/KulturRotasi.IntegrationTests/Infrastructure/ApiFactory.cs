@@ -31,6 +31,8 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         builder.UseSetting("ConnectionStrings:Default", _database.GetConnectionString());
         builder.UseSetting("Database:MigrateAndSeedOnStartup", "true");
+        // No Redis by default (in-process cache only); WritableApiFactory starts a real one
+        builder.UseSetting("ConnectionStrings:Redis", "");
         builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789abcdef");
         builder.UseSetting("Auth:SeedAdmin:Email", AdminEmail);
         builder.UseSetting("Auth:SeedAdmin:Password", AdminPassword);
