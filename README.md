@@ -6,6 +6,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 > **Status:** in development. This is a personal portfolio project built to learn ASP.NET Core and GIS (spatial data, OGC services).
+> The focus is the backend and the spatial queries; the Angular UI is kept simple and is there to show them.
 > It is not affiliated with the Republic of Türkiye Ministry of Culture and Tourism or any public institution.
 
 **Live demo:** [ecedeliormanli.github.io/kultur-rotasi](https://ecedeliormanli.github.io/kultur-rotasi/). It is a static, browser-only build of the frontend: the same seed data is answered in the browser, with no live API, database or GeoServer behind it. Accounts, favourites, routes and suggestions work there too, but are stored only in the visitor's browser (demo admin: `admin@demo.kultur-rotasi` / `demo1234`). To see the full stack, run it locally (below).
