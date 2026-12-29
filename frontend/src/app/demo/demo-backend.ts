@@ -1,6 +1,5 @@
 import {
   AuthResult,
-  PlaceSummary,
   RouteDetails,
   RouteRequest,
   RouteSummary,
@@ -9,7 +8,7 @@ import {
   User,
   routeLimits,
 } from '../core/account.models';
-import { PlaceType } from '../core/places.models';
+import { PlaceSummary, PlaceType } from '../core/places.models';
 import { DemoApi, fold, haversineKm } from './demo-api';
 import { demoAdmin, demoEvents } from './demo-events';
 

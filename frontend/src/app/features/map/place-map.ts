@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type { FeatureCollection } from 'geojson';
-import L, { baseLayer, textContent } from './leaflet';
+import L, { baseLayer, textContent } from '../../shared/leaflet';
 import {
   GeoPoint,
   PlaceFeatureCollection,

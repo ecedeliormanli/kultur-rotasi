@@ -1,7 +1,7 @@
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
-import { PlaceSummary } from '../core/account.models';
 import {
   NearbyPlace,
+  PlaceSummary,
   PlaceDetails,
   PlaceFeatureCollection,
   PlaceType,
@@ -65,19 +65,7 @@ export class DemoApi {
       return null;
     }
     const text = this.text(place, language);
-    return {
-      id: this.idOf(place),
-      slug: place.slug,
-      language,
-      name: text.name,
-      description: text.description,
-      type: place.type,
-      latitude: place.latitude,
-      longitude: place.longitude,
-      provinceId: place.provincePlateCode,
-      provinceName: place.provinceName,
-      isUnescoWorldHeritage: place.isUnescoWorldHeritage,
-    };
+    return { ...this.toSummary(place, language), language, description: text.description };
   }
 
   /** Great-circle distance, like SQL Server geography STDistance (which the real API uses). */
@@ -96,14 +84,7 @@ export class DemoApi {
       .sort((a, b) => a.distanceKm - b.distanceKm)
       .slice(0, limit)
       .map(({ place, distanceKm }) => ({
-        id: this.idOf(place),
-        slug: place.slug,
-        name: this.text(place, language).name,
-        type: place.type,
-        latitude: place.latitude,
-        longitude: place.longitude,
-        provinceName: place.provinceName,
-        isUnescoWorldHeritage: place.isUnescoWorldHeritage,
+        ...this.toSummary(place, language),
         distanceKm: Math.round(distanceKm * 100) / 100,
       }));
   }
@@ -125,19 +106,7 @@ export class DemoApi {
   /** A place as it appears in favourites and route stops. */
   summary(slug: string, language: string): PlaceSummary | null {
     const place = this.places.find((p) => p.slug === slug);
-    return place
-      ? {
-          id: this.idOf(place),
-          slug: place.slug,
-          name: this.text(place, language).name,
-          type: place.type,
-          latitude: place.latitude,
-          longitude: place.longitude,
-          provinceId: place.provincePlateCode,
-          provinceName: place.provinceName,
-          isUnescoWorldHeritage: place.isUnescoWorldHeritage,
-        }
-      : null;
+    return place ? this.toSummary(place, language) : null;
   }
 
   /** Adds an approved suggestion to the map. */
@@ -170,6 +139,20 @@ export class DemoApi {
     return feature
       ? { plateCode: feature.properties.plateCode, name: feature.properties.name }
       : null;
+  }
+
+  private toSummary(place: DemoPlace, language: string): PlaceSummary {
+    return {
+      id: this.idOf(place),
+      slug: place.slug,
+      name: this.text(place, language).name,
+      type: place.type,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      provinceId: place.provincePlateCode,
+      provinceName: place.provinceName,
+      isUnescoWorldHeritage: place.isUnescoWorldHeritage,
+    };
   }
 
   private text(place: DemoPlace, language: string) {

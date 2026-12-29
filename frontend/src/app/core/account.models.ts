@@ -1,4 +1,4 @@
-import { PlaceType } from './places.models';
+import { PlaceSummary, PlaceType } from './places.models';
 
 /** Shapes of the account endpoints (see KulturRotasi.Application Auth, Suggestions, Routes). */
 
@@ -44,19 +44,6 @@ export interface NewSuggestion {
   latitude: number;
   longitude: number;
   language: string;
-}
-
-/** A place as it appears in lists (favourites, route stops). */
-export interface PlaceSummary {
-  id: number;
-  slug: string;
-  name: string;
-  type: PlaceType;
-  latitude: number;
-  longitude: number;
-  provinceId: number;
-  provinceName: string;
-  isUnescoWorldHeritage: boolean;
 }
 
 export interface RouteSummary {

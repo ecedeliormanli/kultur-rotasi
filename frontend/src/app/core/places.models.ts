@@ -19,15 +19,20 @@ export interface PlaceDetails {
   isUnescoWorldHeritage: boolean;
 }
 
-export interface NearbyPlace {
+/** A place as it appears in lists (nearby results, favourites, route stops). */
+export interface PlaceSummary {
   id: number;
   slug: string;
   name: string;
   type: PlaceType;
   latitude: number;
   longitude: number;
+  provinceId: number;
   provinceName: string;
   isUnescoWorldHeritage: boolean;
+}
+
+export interface NearbyPlace extends PlaceSummary {
   distanceKm: number;
 }
 

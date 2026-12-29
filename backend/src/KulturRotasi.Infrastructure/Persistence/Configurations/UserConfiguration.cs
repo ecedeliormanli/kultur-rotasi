@@ -17,7 +17,5 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.DisplayName).HasMaxLength(User.DisplayNameMaxLength).IsRequired();
         builder.Property(u => u.PasswordHash).HasMaxLength(200).IsUnicode(false).IsRequired();
         builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(20);
-
-        builder.Ignore(u => u.IsAdmin);
     }
 }

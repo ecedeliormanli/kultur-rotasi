@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { FavoritesService } from '../../core/favorites.service';
 import { RouteDraftService } from '../../core/route-draft.service';
-import { PlaceSummary } from '../../core/account.models';
+import { PlaceSummary } from '../../core/places.models';
 import { placeTypeColors } from '../../core/places.models';
 
 @Component({

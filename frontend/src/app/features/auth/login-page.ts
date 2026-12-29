@@ -6,6 +6,13 @@ import { AuthService } from '../../core/auth.service';
 import { demoAdmin } from '../../demo/demo-events';
 import { environment } from '../../../environments/environment';
 
+/** Translation keys for the API's error answers. */
+const errorKeys: Record<number, string> = {
+  400: 'auth.invalid',
+  401: 'auth.wrongPassword',
+  409: 'auth.emailTaken',
+};
+
 /** Sign in or create an account. After success the user returns to the page that asked for it. */
 @Component({
   selector: 'app-login-page',
@@ -37,15 +44,7 @@ export class LoginPage {
       next: () => void this.router.navigateByUrl(this.query.get('returnUrl') ?? '/'),
       error: (error: HttpErrorResponse) => {
         this.busy.set(false);
-        this.error.set(
-          error.status === 401
-            ? 'auth.wrongPassword'
-            : error.status === 409
-              ? 'auth.emailTaken'
-              : error.status === 400
-                ? 'auth.invalid'
-                : 'errors.api',
-        );
+        this.error.set(errorKeys[error.status] ?? 'errors.api');
       },
     });
   }
