@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using KulturRotasi.Api.Auth;
 using KulturRotasi.Api.Infrastructure;
+using KulturRotasi.Api.Notifications;
 using KulturRotasi.Application;
 using KulturRotasi.Domain.Common;
 using KulturRotasi.Infrastructure;
@@ -15,7 +16,8 @@ builder.AddSerilogLogging();
 builder.Services
     .AddApplication()
     .AddInfrastructure(builder.Configuration)
-    .AddJwtAuth(builder.Configuration);
+    .AddJwtAuth(builder.Configuration)
+    .AddNotifications(builder.Configuration);
 
 builder.Services.AddControllers()
     .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
@@ -66,6 +68,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
+app.MapHub<NotificationsHub>(NotificationsHub.Path);
 app.MapAppHealthChecks();
 
 await app.RunAsync();

@@ -4,6 +4,7 @@ using KulturRotasi.Application.Common;
 using KulturRotasi.Domain.Common;
 using KulturRotasi.Domain.Suggestions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 
 namespace KulturRotasi.Application.Suggestions;
 
@@ -19,7 +20,7 @@ public sealed class RejectSuggestionValidator : AbstractValidator<RejectSuggesti
         RuleFor(c => c.Reason).NotEmpty().MaximumLength(PlaceSuggestion.ReasonMaxLength);
 }
 
-public sealed class ApproveSuggestionHandler(IAppDbContext db, TimeProvider clock)
+public sealed class ApproveSuggestionHandler(IAppDbContext db, TimeProvider clock, INotificationService notifications, HybridCache cache)
     : ICommandHandler<ApproveSuggestionCommand, SuggestionDto>
 {
     public async Task<SuggestionDto> HandleAsync(ApproveSuggestionCommand command, CancellationToken cancellationToken)
@@ -32,10 +33,10 @@ public sealed class ApproveSuggestionHandler(IAppDbContext db, TimeProvider cloc
         db.Places.Add(place);
         await db.SaveChangesAsync(cancellationToken);
 
-        return await db.PlaceSuggestions.AsNoTracking()
-            .Where(s => s.Id == suggestion.Id)
-            .ToDtos(db.Provinces)
-            .SingleAsync(cancellationToken);
+        // Place counts per province are cached; a new place makes them stale
+        await cache.RemoveByTagAsync(CacheTags.Places, cancellationToken);
+
+        return await ReviewResult.NotifyAsync(db, notifications, suggestion, cancellationToken);
     }
 
     private async Task<string> UniqueSlugAsync(string baseSlug, CancellationToken cancellationToken)
@@ -60,7 +61,7 @@ public sealed class ApproveSuggestionHandler(IAppDbContext db, TimeProvider cloc
     }
 }
 
-public sealed class RejectSuggestionHandler(IAppDbContext db, TimeProvider clock)
+public sealed class RejectSuggestionHandler(IAppDbContext db, TimeProvider clock, INotificationService notifications)
     : ICommandHandler<RejectSuggestionCommand, SuggestionDto>
 {
     public async Task<SuggestionDto> HandleAsync(RejectSuggestionCommand command, CancellationToken cancellationToken)
@@ -71,9 +72,24 @@ public sealed class RejectSuggestionHandler(IAppDbContext db, TimeProvider clock
         suggestion.Reject(command.AdminId, command.Reason, clock.GetUtcNow());
         await db.SaveChangesAsync(cancellationToken);
 
-        return await db.PlaceSuggestions.AsNoTracking()
+        return await ReviewResult.NotifyAsync(db, notifications, suggestion, cancellationToken);
+    }
+}
+
+internal static class ReviewResult
+{
+    public static async Task<SuggestionDto> NotifyAsync(
+        IAppDbContext db,
+        INotificationService notifications,
+        PlaceSuggestion suggestion,
+        CancellationToken cancellationToken)
+    {
+        var dto = await db.PlaceSuggestions.AsNoTracking()
             .Where(s => s.Id == suggestion.Id)
             .ToDtos(db.Provinces)
             .SingleAsync(cancellationToken);
+
+        await notifications.SuggestionReviewedAsync(suggestion.SuggestedById, dto, cancellationToken);
+        return dto;
     }
 }
