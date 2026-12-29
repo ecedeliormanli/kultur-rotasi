@@ -1,0 +1,55 @@
+.tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+
+  app-mini-map {
+    position: sticky;
+    top: 1rem;
+    overflow: hidden;
+    height: 480px;
+  }
+}
+
+article {
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+
+  &.current {
+    background: #f0fdfa;
+  }
+
+  p {
+    margin: 0.35rem 0;
+  }
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+
+  input {
+    margin: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

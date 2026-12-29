@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import type { FeatureCollection } from 'geojson';
-import L from './leaflet';
+import L, { baseLayer, textContent } from './leaflet';
 import {
   GeoPoint,
   PlaceFeatureCollection,
@@ -115,11 +115,7 @@ export class PlaceMap {
     // GeoServer images sit just above the base tiles (tile pane z-index 200)
     this.map.createPane('wms').style.zIndex = '300';
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(this.map);
+    baseLayer().addTo(this.map);
 
     for (const layer of [
       this.provinceLayer,
@@ -219,7 +215,7 @@ export class PlaceMap {
         fillColor: placeTypeColors[type],
         fillOpacity: 0.95,
       })
-        .bindTooltip(name)
+        .bindTooltip(textContent(name))
         .on('click', (event) => {
           L.DomEvent.stopPropagation(event);
           this.placeClick.emit(slug);
@@ -273,7 +269,7 @@ export class PlaceMap {
         fillOpacity: 0.7,
       }),
       onEachFeature: (feature, layer) =>
-        layer.bindTooltip(`${feature.properties.name}: ${feature.properties.placeCount}`, {
+        layer.bindTooltip(textContent(`${feature.properties.name}: ${feature.properties.placeCount}`), {
           sticky: true,
         }),
     }).addTo(this.provinceLayer);
@@ -298,7 +294,7 @@ export class PlaceMap {
       onEachFeature: (feature, featureLayer) => {
         const name = feature.properties?.['name'];
         if (typeof name === 'string' && name) {
-          featureLayer.bindTooltip(name);
+          featureLayer.bindTooltip(textContent(name));
         }
       },
     }).addTo(this.importedLayer);

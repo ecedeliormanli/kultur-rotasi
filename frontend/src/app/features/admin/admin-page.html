@@ -1,0 +1,58 @@
+<div class="page">
+  <header>
+    <h1>{{ 'admin.title' | transloco }}</h1>
+    <p>{{ 'admin.subtitle' | transloco }}</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    @for (value of statuses; track value) {
+      <button type="button" role="tab" [class.active]="status() === value" (click)="status.set(value)">
+        {{ 'status.' + value | transloco }}
+      </button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ 'errors.api' | transloco }}</p>
+  }
+
+  <div class="columns">
+    <div class="card list">
+      @for (suggestion of suggestions.value() ?? []; track suggestion.id) {
+        <article [class.current]="selected()?.id === suggestion.id" (click)="selected.set(suggestion)">
+          <div class="head">
+            <strong>{{ suggestion.name }}</strong>
+            <span class="badge" [class]="suggestion.status">
+              {{ 'status.' + suggestion.status | transloco }}
+            </span>
+          </div>
+          <p class="meta">
+            {{ 'placeType.' + suggestion.type | transloco }} · {{ suggestion.provinceName }} ·
+            {{ 'admin.by' | transloco: { name: suggestion.suggestedBy } }}
+          </p>
+          @if (suggestion.description) {
+            <p>{{ suggestion.description }}</p>
+          }
+          @if (suggestion.rejectionReason) {
+            <p class="meta">{{ 'suggest.reason' | transloco }}: {{ suggestion.rejectionReason }}</p>
+          }
+          @if (suggestion.status === 'Pending') {
+            <div class="actions" (click)="$event.stopPropagation()">
+              <button type="button" class="primary" (click)="approve(suggestion)">
+                {{ 'admin.approve' | transloco }}
+              </button>
+              <input #reason [placeholder]="'admin.reason' | transloco" maxlength="500" />
+              <button type="button" class="danger" (click)="reject(suggestion, reason.value)">
+                {{ 'admin.reject' | transloco }}
+              </button>
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="empty">{{ 'admin.none' | transloco }}</p>
+      }
+    </div>
+
+    <app-mini-map class="card" [pin]="selected()" />
+  </div>
+</div>

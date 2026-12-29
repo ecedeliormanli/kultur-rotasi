@@ -1,4 +1,5 @@
 import type { Feature, FeatureCollection, Geometry, Position } from 'geojson';
+import { PlaceSummary } from '../core/account.models';
 import {
   NearbyPlace,
   PlaceDetails,
@@ -119,6 +120,51 @@ export class DemoApi {
         properties: { ...f.properties, placeCount: counts.get(f.properties.plateCode) ?? 0 },
       })),
     };
+  }
+
+  /** A place as it appears in favourites and route stops. */
+  summary(slug: string, language: string): PlaceSummary | null {
+    const place = this.places.find((p) => p.slug === slug);
+    return place
+      ? {
+          id: this.idOf(place),
+          slug: place.slug,
+          name: this.text(place, language).name,
+          type: place.type,
+          latitude: place.latitude,
+          longitude: place.longitude,
+          provinceId: place.provincePlateCode,
+          provinceName: place.provinceName,
+          isUnescoWorldHeritage: place.isUnescoWorldHeritage,
+        }
+      : null;
+  }
+
+  /** Adds an approved suggestion to the map. */
+  addPlace(place: DemoPlace): void {
+    if (!this.places.some((p) => p.slug === place.slug)) {
+      this.places.push(place);
+    }
+  }
+
+  /** Point-in-polygon (ray casting), like the API's SQL Server geography STContains. */
+  provinceAt(latitude: number, longitude: number): { plateCode: number; name: string } | null {
+    const inside = (ring: Position[]) => {
+      let result = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i];
+        const [xj, yj] = ring[j];
+        if (yi > latitude !== yj > latitude && longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi) {
+          result = !result;
+        }
+      }
+      return result;
+    };
+    const feature = this.provinces.features.find(({ geometry }) => {
+      const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+      return polygons.some(([outer, ...holes]) => inside(outer) && !holes.some(inside));
+    });
+    return feature ? { plateCode: feature.properties.plateCode, name: feature.properties.name } : null;
   }
 
   private text(place: DemoPlace, language: string) {

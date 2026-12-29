@@ -5,6 +5,7 @@ import { provideTransloco } from '@jsverse/transloco';
 import { routes } from './app.routes';
 import { languages } from './core/language.service';
 import { TranslocoHttpLoader } from './core/transloco-loader';
+import { authInterceptor } from './core/auth.interceptor';
 import { demoApiInterceptor } from './demo/demo-api.interceptor';
 import { environment } from '../environments/environment';
 
@@ -14,8 +15,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(
       withFetch(),
-      // The GitHub Pages demo has no backend: /api requests are answered in the browser
-      withInterceptors(environment.demo ? [demoApiInterceptor] : []),
+      // The token is added first; in the GitHub Pages demo /api requests are then answered in the browser
+      withInterceptors(environment.demo ? [authInterceptor, demoApiInterceptor] : [authInterceptor]),
     ),
     provideTransloco({
       config: {

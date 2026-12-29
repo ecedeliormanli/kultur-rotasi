@@ -1,0 +1,68 @@
+<div class="page">
+  <header>
+    <h1>{{ 'suggest.title' | transloco }}</h1>
+    <p>{{ 'suggest.subtitle' | transloco }}</p>
+  </header>
+
+  <div class="columns">
+    <form class="card" (submit)="$event.preventDefault(); submit(form)" #form>
+      <label>
+        {{ 'suggest.name' | transloco }}
+        <input name="name" required maxlength="200" />
+      </label>
+      <label>
+        {{ 'filters.type' | transloco }}
+        <select name="type">
+          @for (type of placeTypes; track type) {
+            <option [value]="type">{{ 'placeType.' + type | transloco }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        {{ 'suggest.description' | transloco }}
+        <textarea name="description" maxlength="2000"></textarea>
+      </label>
+      <p class="meta">
+        @if (location(); as point) {
+          📍 {{ point.latitude.toFixed(4) }}, {{ point.longitude.toFixed(4) }}
+        } @else {
+          {{ 'suggest.pickLocation' | transloco }}
+        }
+      </p>
+      @if (error(); as error) {
+        <p class="error" role="alert">{{ error | transloco }}</p>
+      }
+      @if (sent()) {
+        <p class="sent" role="status">{{ 'suggest.sent' | transloco }}</p>
+      }
+      <button type="submit" class="primary" [disabled]="busy()">
+        {{ 'suggest.submit' | transloco }}
+      </button>
+    </form>
+
+    <app-mini-map class="card" [pin]="location()" (mapClick)="location.set($event)" />
+  </div>
+
+  <h2>{{ 'suggest.mine' | transloco }}</h2>
+  <div class="card list">
+    @for (suggestion of mine.value() ?? []; track suggestion.id) {
+      <div class="row">
+        <div>
+          <strong>{{ suggestion.name }}</strong>
+          <span class="meta">
+            {{ 'placeType.' + suggestion.type | transloco }} · {{ suggestion.provinceName }} ·
+            {{ suggestion.createdAt.slice(0, 10) }}
+          </span>
+          @if (suggestion.rejectionReason) {
+            <span class="meta">{{ 'suggest.reason' | transloco }}: {{ suggestion.rejectionReason }}</span>
+          }
+        </div>
+        <span class="badge" [class]="suggestion.status">
+          {{ 'status.' + suggestion.status | transloco }}
+        </span>
+      </div>
+    } @empty {
+      <p class="empty">{{ 'suggest.none' | transloco }}</p>
+    }
+  </div>
+</div>

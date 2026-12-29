@@ -3,7 +3,7 @@
     "title": "Kültür Rotası",
     "tagline": "Türkiye'nin müze ve ören yerleri haritası",
     "language": "Dil",
-    "demo": "Canlı demo: veriler tarayıcıda çalışır. Gerçek uygulamada bu istekleri ASP.NET Core API ve SQL Server (mekânsal sorgular) karşılar; GeoServer katmanı yalnızca yerel kurulumda var. Kaynak kod ve kurulum:"
+    "demo": "Canlı demo: veriler tarayıcında çalışır; hesap, favori ve rotalar sadece bu tarayıcıda saklanır. Tam uygulamada bu istekleri ASP.NET Core API, SQL Server ve SignalR karşılar. Kaynak kod ve kurulum:"
   },
   "placeType": {
     "Museum": "Müze",
@@ -23,7 +23,12 @@
     "close": "Kapat",
     "province": "İl",
     "unesco": "UNESCO Dünya Mirası",
-    "loading": "Yükleniyor…"
+    "loading": "Yükleniyor…",
+    "save": "Kaydet",
+    "saved": "Kaydedildi",
+    "addToRoute": "+ Rotaya ekle",
+    "onRoute": "Rotanda",
+    "signInHint": "ve yerleri kaydedip rota planla."
   },
   "nearby": {
     "start": "Yakınımdakiler",
@@ -52,5 +57,98 @@
     "uploaded": "{{name}}: {{count}} öğe haritada",
     "remove": "Kaldır",
     "error": "Dosya okunamadı: {{detail}}"
+  },
+  "nav": {
+    "map": "Harita",
+    "routes": "Rotalarım",
+    "favorites": "Favoriler",
+    "suggest": "Yer öner",
+    "admin": "Onay",
+    "login": "Giriş yap",
+    "logout": "Çıkış"
+  },
+  "toast": {
+    "suggestionCreated": {
+      "Pending": "İncelenecek yeni öneri"
+    },
+    "suggestionReviewed": {
+      "Approved": "Önerin onaylandı",
+      "Rejected": "Önerin reddedildi"
+    }
+  },
+  "auth": {
+    "heroTitle": "Türkiye'de kendi kültür rotanı planla",
+    "heroFavorites": "Görmek istediğin yerleri kaydet",
+    "heroRoutes": "Rota oluştur, mesafeleri gör, daha kısa sıralamayı bulsun",
+    "heroSuggest": "Eksik bir yeri öner, admin incelesin",
+    "loginTitle": "Tekrar hoş geldin",
+    "registerTitle": "Hesap oluştur",
+    "expired": "Oturumun sona erdi. Lütfen tekrar giriş yap.",
+    "displayName": "Ad",
+    "email": "E-posta",
+    "password": "Şifre",
+    "passwordRule": "En az 8 karakter, bir harf ve bir rakam.",
+    "wrongPassword": "E-posta veya şifre hatalı.",
+    "emailTaken": "Bu e-posta adresi zaten kayıtlı.",
+    "invalid": "Lütfen alanları kontrol et.",
+    "login": "Giriş yap",
+    "register": "Hesap oluştur",
+    "toRegister": "Hesabın yok mu? Oluştur",
+    "toLogin": "Hesabın var mı? Giriş yap",
+    "demoAdmin": "Demo admin:"
+  },
+  "favorites": {
+    "title": "Favoriler",
+    "subtitle": "Haritadan kaydettiğin yerler.",
+    "planAll": "Hepsiyle rota planla",
+    "remove": "Kaldır",
+    "empty": "Henüz favorin yok. Haritada bir yeri açıp Kaydet'e bas."
+  },
+  "routes": {
+    "newTitle": "Yeni rota",
+    "editTitle": "Rotayı düzenle",
+    "name": "Rota adı",
+    "namePlaceholder": "ör. Ege turu",
+    "up": "Yukarı taşı",
+    "down": "Aşağı taşı",
+    "removeStop": "Duraktan çıkar",
+    "total": "Toplam: {{km}} km (kuş uçuşu)",
+    "emptyDraft": "Yerleri “Rotaya ekle” ile ekle:",
+    "limits": "{{minStops}}–{{maxStops}} durak.",
+    "error": "Rota kaydedilemedi.",
+    "save": "Kaydet",
+    "optimize": "Sıralamayı kısalt",
+    "new": "Yeni",
+    "saved": "Kayıtlı rotalar",
+    "summary": "{{stops}} durak · {{km}} km",
+    "delete": "Rotayı sil",
+    "noneSaved": "Henüz kayıtlı rota yok."
+  },
+  "suggest": {
+    "title": "Yer öner",
+    "subtitle": "Bir müze ya da ören yeri eksik mi? Haritada yerine tıkla. Her öneriyi bir admin inceler.",
+    "name": "Ad",
+    "description": "Açıklama",
+    "pickLocation": "Konumu seçmek için haritaya tıkla.",
+    "sent": "Teşekkürler! Önerin incelemeyi bekliyor.",
+    "submit": "Öneriyi gönder",
+    "mine": "Önerilerim",
+    "reason": "Gerekçe",
+    "none": "Henüz bir yer önermedin.",
+    "outside": "Konum Türkiye içinde olmalı ve tüm alanlar geçerli olmalı."
+  },
+  "status": {
+    "Pending": "Bekliyor",
+    "Approved": "Onaylandı",
+    "Rejected": "Reddedildi"
+  },
+  "admin": {
+    "title": "Önerileri incele",
+    "subtitle": "Onaylanan yer haritaya eklenir; ret için kullanıcının göreceği bir gerekçe gerekir.",
+    "by": "öneren: {{name}}",
+    "approve": "Onayla",
+    "reason": "Ret gerekçesi",
+    "reject": "Reddet",
+    "none": "Burada bir şey yok."
   }
 }
